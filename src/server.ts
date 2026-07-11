@@ -7,7 +7,7 @@ const startServer = async (): Promise<void> => {
     await connectDatabase();
 
     app.listen(environment.port, () => {
-      console.log(` Server running on http://localhost:${environment.port}`);
+      console.log(`🚀 Server running on http://localhost:${environment.port}`);
     });
   } catch (error) {
     console.error("Failed to start server:", error);
