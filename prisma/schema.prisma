@@ -10,3 +10,116 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum UserRole {
+  CUSTOMER
+  TRAVELER
+  RIDER
+  MERCHANT
+  SUPPORT_AGENT
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  PENDING_EMAIL_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  BANNED
+}
+
+enum OtpPurpose {
+  EMAIL_VERIFICATION
+  FORGOT_PASSWORD
+}
+
+enum KycStatus {
+  NOT_SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum KycApplicationType {
+  TRAVELER
+  RIDER
+  MERCHANT
+}
+
+model User {
+  id              String           @id @default(cuid())
+  fullName        String
+  email           String           @unique
+  phone           String           @unique
+  password        String
+  role            UserRole         @default(CUSTOMER)
+  status          UserStatus       @default(PENDING_EMAIL_VERIFICATION)
+  isEmailVerified Boolean          @default(false)
+  refreshTokens   RefreshToken[]
+  otps            Otp[]
+  kycApplications KycApplication[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([role])
+  @@index([status])
+}
+
+model Otp {
+  id          String     @id @default(cuid())
+  userId      String
+  email       String
+  codeHash    String
+  purpose     OtpPurpose
+  expiresAt   DateTime
+  verifiedAt  DateTime?
+  attempts    Int        @default(0)
+  resendCount Int        @default(0)
+  lastSentAt  DateTime   @default(now())
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email, purpose])
+  @@index([userId, purpose])
+}
+
+model RefreshToken {
+  id              String    @id @default(cuid())
+  userId          String
+  tokenHash       String    @unique
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  replacedByToken String?
+  createdAt       DateTime  @default(now())
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model KycApplication {
+  id               String             @id @default(cuid())
+  userId           String
+  applicationType  KycApplicationType
+  status           KycStatus          @default(UNDER_REVIEW)
+  fullName         String
+  dateOfBirth      DateTime
+  nidNumber        String
+  phone            String
+  email            String
+  presentAddress   String
+  permanentAddress String
+  nidFrontPath     String
+  nidBackPath      String
+  selfiePath       String
+  rejectionReason  String?
+  reviewedById     String?
+  reviewedAt       DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([applicationType])
+  @@index([status])
+}
