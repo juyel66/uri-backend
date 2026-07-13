@@ -30,7 +30,7 @@ if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 export const connectDatabase = async (): Promise<void> => {
   try {
     await prisma.$connect();
-    console.log("✅ Database is connected.");
+    console.log(" Database is connected.");
   } catch (error) {
     console.error("Database connection failed:", error);
     process.exit(1);
